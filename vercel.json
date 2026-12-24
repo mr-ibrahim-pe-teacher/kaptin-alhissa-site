@@ -1,5 +1,12 @@
 {
  "trailingSlash": true,
+ "redirects": [
+  {
+   "source": "/tajriba/:p*",
+   "destination": "/",
+   "permanent": false
+  }
+ ],
  "headers": [
   {
    "source": "/tgfu/lawha_taktikiya.html",
