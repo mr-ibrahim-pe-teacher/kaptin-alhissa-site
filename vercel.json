@@ -1,0 +1,32 @@
+{
+ "trailingSlash": true,
+ "headers": [
+  {
+   "source": "/tgfu/lawha_taktikiya.html",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex"
+    }
+   ]
+  },
+  {
+   "source": "/mawsim/lawh_almawsim.html",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex"
+    }
+   ]
+  },
+  {
+   "source": "/mawsim/tahmeel.html",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex"
+    }
+   ]
+  }
+ ]
+}
