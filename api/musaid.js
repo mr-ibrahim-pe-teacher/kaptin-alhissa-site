@@ -3,6 +3,7 @@
 const sdk = require('@anthropic-ai/sdk'), Anthropic = sdk.default || sdk;
 const { db, tok, same, TAB, ready } = require('./sijill.js'), LIST = require('./_fihris.json');   // فهرس صفحات الموقع، يكتبه build.py
 const MODEL = process.env.MUSAID_MODEL || 'claude-haiku-5-5', DAY = 5, SITE = 800;   // حد الموقع يومي لا شهري (طلب إبراهيم: لا تقف طول الشهر). أقصى تكلفة للإجابة نحو ٠٫٣ سنت، فأقصى الشهر نحو ٧٥ دولارًا من رصيد ١٠٠
+const AIKEY = process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AI_Key;   // الاسم الثاني هو المحفوظ في فيرسل
 const SYSTEM = `أنت «الكابتن»، مساعد معلمي ومعلمات التربية البدنية في موقع «كابتن الحصة».
 
 مهمتك: تساعد المعلم على حصته: ألعاب، وإحماء، وتهدئة، وأهداف، وتحضير، وتقييم، وإدارة صف، وقوانين ألعاب، وفرق مدرسية، وسلامة، وخصائص الأعمار.
@@ -30,7 +31,7 @@ const SYSTEM = `أنت «الكابتن»، مساعد معلمي ومعلمات
 const PAGES = new Set(LIST.map(x => x[0]));
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const on = !!process.env.ANTHROPIC_API_KEY && ready;
+  const on = !!AIKEY && ready;
   if (req.method === 'GET') return res.status(200).json({ on });
   if (req.method !== 'POST') return res.status(405).end();
   if (!on) return res.status(503).end();
@@ -45,7 +46,7 @@ module.exports = async (req, res) => {
     const [n, , m] = await db([['INCR', kd], ['EXPIRE', kd, 90000], ['INCR', km], ['EXPIRE', km, 90000]]);
     used = [['DECR', kd], ['DECR', km]];
     if (n > DAY || m > SITE) { await db(used); return res.status(n > DAY ? 429 : 402).end(); }
-    const r = await new Anthropic({ timeout: 45e3, maxRetries: 0 }).messages.create({
+    const r = await new Anthropic({ apiKey: AIKEY, timeout: 45e3, maxRetries: 0 }).messages.create({
       model: MODEL, max_tokens: 4000, output_config: { effort: 'low' },
       system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
       messages: [...(pq && pa ? [{ role: 'user', content: pq }, { role: 'assistant', content: pa }] : []), { role: 'user', content: q }]
