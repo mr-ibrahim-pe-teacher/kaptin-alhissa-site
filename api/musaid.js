@@ -3,7 +3,7 @@
 const sdk = require('@anthropic-ai/sdk'), Anthropic = sdk.default || sdk;
 const { db, tok, same, TAB, ready } = require('./sijill.js'), LIST = require('./_fihris.json');   // فهرس صفحات الموقع، يكتبه build.py
 const MODEL = process.env.MUSAID_MODEL || 'claude-haiku-5-5', DAY = 5, SITE = 800;   // حد الموقع يومي لا شهري (طلب إبراهيم: لا تقف طول الشهر). أقصى تكلفة للإجابة نحو ٠٫٣ سنت، فأقصى الشهر نحو ٧٥ دولارًا من رصيد ١٠٠
-const AIKEY = process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AI_Key;   // الاسم الثاني هو المحفوظ في فيرسل
+const AIKEY = (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AI_Key || '').replace(/\s/g, '');   // الاسم الثاني هو المحفوظ في فيرسل
 const SYSTEM = `أنت «الكابتن»، مساعد معلمي ومعلمات التربية البدنية في موقع «كابتن الحصة».
 
 مهمتك: تساعد المعلم على حصته: ألعاب، وإحماء، وتهدئة، وأهداف، وتحضير، وتقييم، وإدارة صف، وقوانين ألعاب، وفرق مدرسية، وسلامة، وخصائص الأعمار.
@@ -57,8 +57,10 @@ module.exports = async (req, res) => {
     if (!a || r.stop_reason === 'max_tokens') throw Error('empty ' + r.stop_reason);
     return res.status(200).json({ a, left: DAY - n });
   } catch (x) {
-    console.error('musaid', x instanceof Anthropic.APIError ? `${x.status} ${x.error?.error?.type || ''}` : x.message);
+    // رمز قصير للسبب بلا نص الخطأ: نص أخطاء الترويسة قد يحوي المفتاح
+    const c = x instanceof Anthropic.APIError ? `${x.status || 'net'} ${x.error?.error?.type || x.name}${/credit|billing/i.test(x.message) ? ' credit' : /workspace/i.test(x.message) ? ' workspace' : /usage limit/i.test(x.message) ? ' limit' : ''}` : /^empty /.test(x.message) ? x.message : x.name;
+    console.error('musaid', c);
     if (used.length) await db(used).catch(() => {});   // لا يُحسب السؤال إن لم تصل الإجابة
-    return res.status(502).end();
+    return res.status(502).json({ c });
   }
 };
