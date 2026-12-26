@@ -1,8 +1,8 @@
-// «اسأل سند»: مساعد ذكي لمعلم التربية البدنية (فكرة إبراهيم ٢٦ ديسمبر). للمسجّلين فقط، بحد يومي لكل معلم وحد شهري للموقع كله.
+// «اسأل سند»: مساعد ذكي لمعلم التربية البدنية (فكرة إبراهيم ٢٦ ديسمبر). للمسجّلين فقط، بحد يومي لكل معلم وحد يومي للموقع كله.
 // يعمل فور وضع ANTHROPIC_API_KEY في مشروع فيرسل. GET يعيد {on}. POST {e,t,q,pq,pa}: صاحب الحساب ورمزه، والسؤال، والسؤال والإجابة السابقان إن وُجدا. لا نحفظ أي سؤال أو إجابة.
 const sdk = require('@anthropic-ai/sdk'), Anthropic = sdk.default || sdk;
 const { db, tok, same, TAB, ready } = require('./sijill.js'), LIST = require('./_fihris.json');   // فهرس صفحات الموقع، يكتبه build.py
-const MODEL = process.env.MUSAID_MODEL || 'claude-haiku-5-5', DAY = 5, MONTH = 3000;
+const MODEL = process.env.MUSAID_MODEL || 'claude-haiku-5-5', DAY = 5, SITE = 800;   // حد الموقع يومي لا شهري (طلب إبراهيم: لا تقف طول الشهر). أقصى تكلفة للإجابة نحو ٠٫٣ سنت، فأقصى الشهر نحو ٧٥ دولارًا من رصيد ١٠٠
 const SYSTEM = `أنت «سند»، مساعد معلمي ومعلمات التربية البدنية في موقع «كابتن الحصة».
 
 مهمتك: تساعد المعلم على حصته: ألعاب، وإحماء، وتهدئة، وأهداف، وتحضير، وتقييم، وإدارة صف، وقوانين ألعاب، وفرق مدرسية، وسلامة، وخصائص الأعمار.
@@ -41,11 +41,11 @@ module.exports = async (req, res) => {
   let used = [];
   try {
     if (!/^[0-9a-f]{64}$/.test(t) || !same(t, tok(e)) || !(await db([['HEXISTS', TAB, e]]))[0]) return res.status(401).end();
-    const d = new Date(Date.now() + 108e5).toISOString(), kd = `kh:ai:${d.slice(0, 10)}:${e}`, km = 'kh:aim:' + d.slice(0, 7);   // اليوم بتوقيت الدوحة
-    const [n, , m] = await db([['INCR', kd], ['EXPIRE', kd, 90000], ['INCR', km], ['EXPIRE', km, 35 * 86400]]);
+    const d = new Date(Date.now() + 108e5).toISOString(), kd = `kh:ai:${d.slice(0, 10)}:${e}`, km = 'kh:aiw:' + d.slice(0, 10);   // اليوم بتوقيت الدوحة
+    const [n, , m] = await db([['INCR', kd], ['EXPIRE', kd, 90000], ['INCR', km], ['EXPIRE', km, 90000]]);
     used = [['DECR', kd], ['DECR', km]];
-    if (n > DAY || m > MONTH) { await db(used); return res.status(n > DAY ? 429 : 402).end(); }
-    const r = await new Anthropic({ timeout: 45e3, maxRetries: 1 }).messages.create({
+    if (n > DAY || m > SITE) { await db(used); return res.status(n > DAY ? 429 : 402).end(); }
+    const r = await new Anthropic({ timeout: 45e3, maxRetries: 0 }).messages.create({
       model: MODEL, max_tokens: 4000, output_config: { effort: 'low' },
       system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
       messages: [...(pq && pa ? [{ role: 'user', content: pq }, { role: 'assistant', content: pa }] : []), { role: 'user', content: q }]
