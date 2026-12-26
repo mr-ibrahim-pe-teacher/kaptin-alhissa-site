@@ -25,7 +25,7 @@ const pool=()=>{const a=act(),W=D.ihma.filter(fit),C=D.tahdia.filter(fit);let K=
 let P,I={},run=null;const at=k=>P[k][(I[k]||0)%P[k].length],e=t=>{const s=document.createElement('i');s.textContent=t;return s.innerHTML};
 const tact=()=>TACT.includes(act())&&S.m!=='tufula'&&!cls();
 const phases=()=>{const T=tact(),t=TIME[S.m==='tufula'?'C':T?'T':'S'][ram()?30:+S.t],g=at('G'),k=at('K'),c=at('C'),gl=g.u?`المبدأ: ${e(g.pr)}. جولة قصيرة، ثم نوقف اللعب عند أول مشكلة ونسأل. <a href="${UP}alaab/${g.u}/">شاهدها بالحركة</a>`:e(g.d);
- const li=(k,m,t,b,d)=>({k,m,t,b,d}),hard=x=>ram()?'النسخة نفسها، وبجهد هادئ وراحة أطول.':'أضف: '+e(x);
+ const li=(k,m,t,b,d)=>({k,m,t,b,d}),hard=x=>ram()?'النسخة نفسها، وبجهد هادئ وراحة أطول.':'<span>أضف:</span> <span>'+e(x)+'</span>';
  const sk=li('K',0,T?'تدريب المهارة':'المهارة خطوة خطوة',k.n,e(k.d)),q=li('Q',0,'اسأل طلابك',at('Q'),'سؤال واحد، ودقيقة تفكير، ثم إجابتان.');
  const wm=WT(),W4=[['W','تسخين عام','flame',1],['J','تحريك المفاصل','mafasil',3],['E','إطالة متحركة','shams',2],['X','إحماء خاص بالنشاط',act(),act()==='qadam'?4:0]].map(([k,t,r,g],i)=>({k,m:wm[i],t,b:F(at(k).n),d:F(e(at(k).d)),r,g})),wl=li('W',0,'إحماء','أربع مراحل تتدرّج','من الحركة السهلة إلى حركة الدرس نفسها.');wl.sub=W4;
  const L=T?[wl,li('G',0,'لعبة تكشف المشكلة',g.n,gl),q,sk,li('R',0,'عودة إلى اللعب',g.n+' من جديد',hard(g.hard)),li('C',0,'تهدئة وختام',c.n,e(c.d))]:[wl,sk,li('R',0,'المهارة بتدرّج',ram()?'نبطئ ونتقن':'نرفع المستوى',ram()?'أداء بطيء، والزميل يلاحظ نقطة واحدة.':e(k.hard)),q,li('G',0,'لعبة تطبيقية',g.n,gl),li('C',0,'تهدئة وختام',c.n,e(c.d))];
