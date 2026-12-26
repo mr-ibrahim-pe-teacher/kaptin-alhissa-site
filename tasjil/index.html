@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#060C1B"><link rel="icon" type="image/png" sizes="45x45" href="../sowar/logo-45.png"><link rel="icon" type="image/png" sizes="180x180" href="../sowar/logo-180.png"><link rel="apple-touch-icon" href="../sowar/icon-192.png">
 
 <script>try{const k=localStorage.getItem('kh.look');if(['dark','light','green'].includes(k))document.documentElement.dataset.look=k}catch(e){}</script>
-<link rel="stylesheet" href="../sowar/site.css?a0f952c3">
+<link rel="stylesheet" href="../sowar/site.css?d1756182">
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"nav a:not(.on),a.board,a.ad"},"eagerness":"moderate"}]}</script><script>if(location.protocol!=='file:')try{document.documentElement.classList.add((true?localStorage.getItem('kh.sij')==='v':localStorage.getItem('kh.sij'))?'mem':'gate')}catch(e){}</script></head>
 <body class="">
 <p class="who"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14.500" r="6"/><circle cx="9" cy="14.500" r="1.800"/><path d="M9 8.500h12v4.500h-6.100M13 5.500V3M17 5.500 18 3.300"/></svg><b>موقع معلم التربية البدنية</b><span>ألعاب وأفكار وملفات لحصتك</span><a class="sg s0" href="/tasjil/">سجّل</a><a class="sg s1" href="/tasjil/">حسابي</a></p>
@@ -40,10 +40,11 @@ let me;try{me=JSON.parse(G('kh.me'))}catch(e){}
 if(me&&me.t&&document.documentElement.classList.contains('mem')){const $=i=>document.getElementById(i),out=()=>{S('kh.me');S('kh.sij');fetch('/api/sijill/',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"out":true}'}).catch(()=>{}).then(()=>location.replace('/tasjil/'))};
 $('me').hidden=false;$('rw').hidden=true;$('th').textContent='حسابي';document.title='حسابي | كابتن الحصة';
 const api=async x=>{const q=await fetch('/api/sijill/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:me.e,t:me.t,k:!!G('kh.rem'),...x})});if(q.status===401){out();throw 0}if(!q.ok)throw q.status;const d=await q.json();if(!x.del){me={...me,...d};keep(me);draw()}};
-const draw=()=>{const w=me.u||me.n;$('mi').textContent=[...w][0]||'؟';$('mn').textContent='أهلًا '+w;$('ms').textContent=me.e+(me.d?' · مسجّل منذ '+AR(me.d.split('-').map(Number).reverse().join('/')):'');if(document.activeElement!==$('un'))$('un').value=me.u||'';$('m0').hidden=me.f.length>0;
+const ub=$('mu').querySelector('.cta'),sv=()=>{const same=$('un').value.trim()===(me.u||'');ub.disabled=same;ub.textContent=same&&me.u?'محفوظ ✓':'حفظ'};$('un').oninput=()=>{sv();$('mu').querySelector('p').textContent=''};
+const draw=()=>{const w=me.u||me.n;$('mi').textContent=[...w][0]||'؟';$('mn').textContent='أهلًا '+w;$('ms').textContent=me.e+(me.d?' · مسجّل منذ '+AR(me.d.split('-').map(Number).reverse().join('/')):'');if(document.activeElement!==$('un'))$('un').value=me.u||'';sv();$('m0').hidden=me.f.length>0;
 $('mf').replaceChildren(...me.f.map(([p,t])=>{const l=document.createElement('li'),a=document.createElement('a'),b=document.createElement('button');a.href=p;a.textContent=t||p;b.textContent='إزالة';b.setAttribute('aria-label','إزالة '+t);b.onclick=()=>{b.disabled=true;api({rm:p}).catch(()=>b.disabled=false)};l.append(a,b);return l}))};
 $('mu').before($('cnt'));me.f=me.f||[];draw();api({}).catch(()=>{});
-$('mu').onsubmit=async e=>{e.preventDefault();const m=$('mu').querySelector('p');$('un').blur();m.textContent='لحظة واحدة…';try{await api({u:$('un').value});m.textContent='حُفظ اسمك.'}catch(x){m.textContent='لم يُحفظ. تأكد من الإنترنت، ثم أعد المحاولة.'}};
+$('mu').onsubmit=async e=>{e.preventDefault();const m=$('mu').querySelector('p');$('un').blur();ub.disabled=true;ub.textContent='لحظة…';m.textContent='';try{await api({u:$('un').value});$('un').value=me.u||'';sv()}catch(x){sv();m.textContent='لم يُحفظ. تأكد من الإنترنت، ثم أعد المحاولة.'}};
 $('mo').onclick=out;let sure;$('md').onclick=async e=>{if(!sure){sure=1;e.target.textContent='اضغط مرة أخرى لتأكيد الحذف';return}try{await api({del:true});S('kh.rem');out()}catch(x){e.target.textContent='لم يكتمل الحذف. أعد المحاولة'}}}
 if(G('kh.own'))fetch('/api/sijill/').then(r=>r.json()).then(d=>{const c=document.getElementById('cnt');c.hidden=false;c.textContent='عدد المسجّلين الآن: '+AR(d.n)+'، ويظهر على جهازك فقط'}).catch(()=>{})}</script>
 
