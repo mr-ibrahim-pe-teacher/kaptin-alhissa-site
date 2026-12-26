@@ -27,24 +27,6 @@
      "value": "noindex"
     }
    ]
-  },
-  {
-   "source": "/mawsim/(.*)",
-   "headers": [
-    {
-     "key": "X-Robots-Tag",
-     "value": "noindex"
-    }
-   ]
-  },
-  {
-   "source": "/dawri/(.*)",
-   "headers": [
-    {
-     "key": "X-Robots-Tag",
-     "value": "noindex"
-    }
-   ]
   }
  ]
 }
