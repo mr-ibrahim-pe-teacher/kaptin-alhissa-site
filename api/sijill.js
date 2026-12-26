@@ -63,3 +63,4 @@ module.exports = async (req, res) => {
     res.status(200).json(b.del ? { ok: true, v: true } : { ...show(await read()), v: true, t: tok(e) });
   } catch (x) { res.status(502).json({ error: 'try again' }); }
 };
+Object.assign(module.exports, { db, tok, same, TAB, ready: !!(URL_ && KEY && MAIL) });   // يستخدمها musaid.js
