@@ -2,7 +2,7 @@
 // يعمل فور وضع ANTHROPIC_API_KEY في مشروع فيرسل. GET يعيد {on}. POST {e,t,q,pq,pa}: صاحب الحساب ورمزه، والسؤال، والسؤال والإجابة السابقان إن وُجدا. لا نحفظ أي سؤال أو إجابة.
 const sdk = require('@anthropic-ai/sdk'), Anthropic = sdk.default || sdk;
 const { db, tok, same, TAB, ready } = require('./sijill.js'), LIST = require('./_fihris.json');   // فهرس صفحات الموقع، يكتبه build.py
-const MODEL = process.env.MUSAID_MODEL || 'claude-haiku-5-5', DAY = 5, SITE = 800;   // حد الموقع يومي لا شهري (طلب إبراهيم: لا تقف طول الشهر). أقصى تكلفة للإجابة نحو ٠٫٣ سنت، فأقصى الشهر نحو ٧٥ دولارًا من رصيد ١٠٠
+const MODEL = process.env.MUSAID_MODEL || 'claude-haiku-5-5', DAY = 5, SITE = 800, OFF = 'kh:aioff';   // حد الموقع يومي لا شهري (طلب إبراهيم: لا تقف طول الشهر). أقصى تكلفة للإجابة نحو ٠٫٣ سنت، فأقصى الشهر نحو ٧٥ دولارًا من رصيد ١٠٠
 const AIKEY = (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AI_Key || '').replace(/\s/g, '');   // الاسم الثاني هو المحفوظ في فيرسل
 const SYSTEM = `أنت «الكابتن»، مساعد معلمي ومعلمات التربية البدنية في موقع «كابتن الحصة».
 
@@ -43,6 +43,7 @@ module.exports = async (req, res) => {
   let used = [];
   try {
     if (!/^[0-9a-f]{64}$/.test(t) || !same(t, tok(e)) || !(await db([['HEXISTS', TAB, e]]))[0]) return res.status(401).end();
+    if ((await db([['GET', OFF]]))[0] === 'off') return res.status(503).end();   // نفد الرصيد: مقفلة ساعة بلا أي نداء، ثم تجرّب وحدها
     const d = new Date(Date.now() + 108e5).toISOString(), kd = `kh:ai:${d.slice(0, 10)}:${e}`, km = 'kh:aiw:' + d.slice(0, 10);   // اليوم بتوقيت الدوحة
     const [n, , m] = await db([['INCR', kd], ['EXPIRE', kd, 90000], ['INCR', km], ['EXPIRE', km, 90000]]);
     used = [['DECR', kd], ['DECR', km]];
@@ -62,6 +63,7 @@ module.exports = async (req, res) => {
     const c = x instanceof Anthropic.APIError ? `${x.status || 'net'} ${x.error?.error?.type || x.name}${/credit|billing/i.test(x.message) ? ' credit' : /workspace/i.test(x.message) ? ' workspace' : /usage limit/i.test(x.message) ? ' limit' : ''}` : /^empty /.test(x.message) ? x.message : x.name;
     console.error('musaid', c);
     if (used.length) await db(used).catch(() => {});   // لا يُحسب السؤال إن لم تصل الإجابة
+    if (x instanceof Anthropic.APIError && /credit|billing|usage limit/i.test(x.message)) { await db([['SET', OFF, 'off', 'EX', 3600]]).catch(() => {}); return res.status(503).json({ c }); }
     return res.status(502).json({ c });
   }
 };
