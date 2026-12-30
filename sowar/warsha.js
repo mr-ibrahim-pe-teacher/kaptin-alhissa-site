@@ -1,13 +1,13 @@
 /* عرض الورشة: المقدّم يختار القالب والعناوين والأنشطة، والعرض يُبنى على اختياره. من اليمين إلى اليسار، وكل شيء يبقى على الجهاز ولا شيء يُرسل */
-(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace('.','٫'),D=$('#deck'),A=[...D.children],R=document.documentElement;
-let S={shakl:'',mud:'30',shi:'1',sel:null,ism:'',mad:'',tar:''},i=0,L=A;try{S={...S,...JSON.parse(localStorage.getItem('kh.warsha')||'{}')}}catch(e){}
+(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace('.','٫'),D=$('#deck'),A=[...D.querySelector('.dkin').children],R=document.documentElement;
+let S={shakl:'',mud:'30',shi:'1',mak:'b',sel:null,ism:'',mad:'',tar:''},i=0,L=A;try{S={...S,...JSON.parse(localStorage.getItem('kh.warsha')||'{}')}}catch(e){}
 const id=location.pathname;let sel=S.sel&&Array.isArray(S.sel[id])?S.sel[id]:null;
 const save=()=>{S.sel={...S.sel,[id]:sel};try{localStorage.setItem('kh.warsha',JSON.stringify(S))}catch(e){}};
 const min=s=>sel?+s.dataset.a||+s.dataset.d||0:+(S.mud==='15'?s.dataset.c:s.dataset.a),dq=n=>n===1?'دقيقة واحدة':n===2?'دقيقتان':AR(n)+(n>10?' دقيقة':' دقائق');
 const on=s=>s.hasAttribute('data-k')||(sel?sel.includes(s.dataset.u):min(s)>0);
 function show(){A.forEach(s=>s.hidden=s!==L[i]);$('#wn').textContent=`${AR(i+1)} من ${AR(L.length)}`;const m=min(L[i]);$('#wd').textContent=m?dq(m):'';$('#wnt').replaceChildren($(`template[data-n="${L[i].dataset.i}"]`).content.cloneNode(true));
  $('[data-g="-1"]').disabled=!i;$('[data-g="1"]').disabled=i===L.length-1}
-function set(){const j=R.dataset.j==='banat'?'jb':'jg',q=$$('.qlb').filter(b=>!b.classList.contains(j));if(!q.some(b=>b.dataset.v===S.shakl))S.shakl=q[0].dataset.v;D.dataset.t=S.shakl;D.dataset.l=S.shi;
+function set(){const j=R.dataset.j==='banat'?'jb':'jg',q=$$('.qlb').filter(b=>!b.classList.contains(j));if(!q.some(b=>b.dataset.v===S.shakl))S.shakl=q[0].dataset.v;D.dataset.t=S.shakl;D.dataset.l=S.shi;D.dataset.n=S.ism||S.mad?S.mak:'0';
  const c=L[i];A.forEach(s=>s.toggleAttribute&&s.classList.contains('sl')&&s.toggleAttribute('data-x',!on(s)));L=A.filter(s=>s.classList.contains('sl')&&!s.hasAttribute('data-x'));i=Math.max(0,L.indexOf(c));const I=new Set(L.map(s=>s.dataset.i));
  L.forEach((s,k)=>s.querySelector('.pn').textContent=k?AR(k+1):'');
  $$('[data-h]').forEach(x=>x.hidden=!I.has(x.dataset.h));const h=$$('.wah li:not([hidden])');h.slice(6).forEach(x=>x.hidden=true);$('.wah').classList.toggle('two',h.length>4);
@@ -29,9 +29,10 @@ let x0=null;D.addEventListener('touchstart',ev=>x0=ev.touches[0].clientX,{passiv
 let wl=null,idl=0;const wake=async v=>{try{if(v)wl=await navigator.wakeLock.request('screen');else{wl?.release();wl=null}}catch(e){}};
 const big=v=>{D.classList.toggle('big',v);document.body.style.overflow=v?'hidden':'';wake(v)};
 $$('[data-full]').forEach(b=>b.onclick=()=>{if(b.dataset.full==='0'){i=0;show()}if(D.requestFullscreen)D.requestFullscreen().catch(()=>big(true));else big(true);D.focus()});
+$('[data-ex]').onclick=()=>{D.classList.remove('blk');if(document.fullscreenElement)document.exitFullscreen();big(false)};$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
 document.addEventListener('fullscreenchange',()=>{wake(!!document.fullscreenElement);D.classList.remove('blk','idle')});
 D.onmousemove=()=>{D.classList.remove('idle');clearTimeout(idl);if(full())idl=setTimeout(()=>D.classList.add('idle'),2500)};
-D.onclick=ev=>{if(ev.target.closest('a,button'))return;if(D.classList.contains('big')&&ev.clientY<70){big(false);return}if(full()&&!ev.target.closest('[data-nog] .sb'))go(ev.clientX>innerWidth*.85?-1:1)};
+D.onclick=ev=>{if(ev.target.closest('a,button'))return;if(full()&&!ev.target.closest('[data-nog] .sb'))go(ev.clientX>innerWidth*.85?-1:1)};
 /* عدّاد الأنشطة الحركية */
 $$('[data-tm]').forEach(tm=>{let t0=0,r=0;const s=tm.querySelector('span'),tick=()=>{tm.querySelector('output').textContent=AR(((performance.now()-t0)/1000).toFixed(1))+' ث';r=requestAnimationFrame(tick)};tm.onclick=()=>{if(r){cancelAnimationFrame(r);r=0;s.textContent='أعد العدّ'}else{t0=performance.now();tick();s.textContent='أوقف العدّ'}}});
 /* قرار في ١٠ ثوانٍ */

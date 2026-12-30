@@ -1,6 +1,7 @@
-/* «لوح الحصة»: ٤٠ دقيقة من lawh_d.js (يكتبه lawh.py من lawh.txt). المعلم يختار، ولا شيء عشوائي. لا يرسل شيئًا، والرابط يحمل الاختيارات */
+/* «لوح الحصة»: ٤٠ دقيقة من lawh_d.js (يكتبه lawh.py من lawh.txt). المعلم يختار، ولا شيء عشوائي. لا يرسل شيئًا، والرابط يحمل الاختيارات.
+   الطفولة وداخل الفصل ولياقة وحركة: يبنيها hissati.js (HB) من اختيارات اللوح نفسها */
 (()=>{let D=LAWH;const DB=LAWH,$=s=>document.querySelector(s),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),ST=$('#st'),OUT=$('#out');
-const NAME={ibtidai:'ابتدائي',idadi:'إعدادي',thanawi:'ثانوي'},IX={ibtidai:1,idadi:2,thanawi:3},e=t=>{const s=document.createElement('i');s.textContent=t;return s.innerHTML};
+const NAME={tufula:'طفولة',ibtidai:'ابتدائي',idadi:'إعدادي',thanawi:'ثانوي'},IX={ibtidai:1,idadi:2,thanawi:3},e=t=>{const s=document.createElement('i');s.textContent=t;return s.innerHTML};
 const rs=(k,c='')=>`<img class="ic rsm ${c}" src="../sowar/r-${D.r[k]}.webp" width="96" height="96" alt="">`;
 let N=28,H=null,sk='',C={},tab=0,S;
 /* بنات: نسخة مؤنثة من المحتوى كله، من قاموس D.f الذي يكتبه lawh.py */
@@ -10,7 +11,9 @@ const NOW={taira:'shabaka',risha:'shabaka',quwa:'quwa',jimbaz:'jimbaz'},GG=k=>k=
 /* اسم الأداة المعدودة: كرة أو ريشة أو عصا، أو لا شيء في الجري والوثب */
 const AD=()=>{const w=M().wahda;return w?w[0]==='-'?null:w:S.a==='jimbaz'?['مرتبة واحدة','مرتبتين','مراتب','مرتبة']:S.a==='risha'?['ريشة واحدة','ريشتين','ريش','ريشة']:['كرة واحدة','كرتين','كرات','كرة']},ad=n=>{const w=AD();return n===1?w[0]:n===2?w[1]:AR(n)+' '+(n<11?w[2]:w[3])};
 const lv=()=>IX[S.m],M=()=>D.mahara[S.a].find(x=>x.id===sk);
-function skills(){const L=D.mahara[S.a].filter(x=>x.ism[1].includes(lv()));if(!L.some(x=>x.id===sk))sk=L[0].id;
+const BS=()=>S.m==='tufula'||S.p==='c'||S.a==='liyaqa';
+function skills(){const sec=x=>ST.querySelector(x).closest('section'),t=S.m==='tufula',s=BS();ST.querySelectorAll('[data-tf]').forEach(x=>x.hidden=(x.dataset.tf==='1')!==t);sec('#lhm').hidden=sec('#lhn').hidden=s;sec('[data-g=k]').hidden=!s||S.p==='c';
+ [...ST.querySelectorAll('.sp1:not([hidden]) h2 i')].forEach((x,i)=>x.textContent=AR(i+1));if(s)return;const L=D.mahara[S.a].filter(x=>x.ism[1].includes(lv()));if(!L.some(x=>x.id===sk))sk=L[0].id;
  $('#lhm').innerHTML=L.map(x=>`<button class="o" data-s="${x.id}" aria-pressed="${x.id===sk}">${e(x.ism[0])}</button>`).join('');$('#lhm').querySelectorAll('button').forEach(b=>b.onclick=()=>{sk=b.dataset.s;skills()});hv()}
 /* عدد الأدوات المتاحة: null = تكفي الجميع */
 const hv=()=>{const w=AD();$('#lhq').hidden=!w;if(w)$('#lhqt').textContent={كرات:'الكرات المتاحة',ريش:'الريش المتاح',مراتب:'المراتب المتاحة',حبال:'الحبال المتاحة'}[w[2]]||w[2]+' متاحة';$('#lhh').textContent=H===null?'تكفي':AR(H)};document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const d=+b.dataset.h;H=H===null?(d<0?Math.max(1,Math.ceil(N/2)-1):null):H+d;if(H!==null&&H>N)H=null;if(H!==null&&H<1)H=1;hv()});
@@ -18,10 +21,10 @@ const num=v=>{N=Math.min(60,Math.max(6,v));$('#lhn').textContent=AR(N)};document
 const fit=L=>L.filter(x=>x.s.includes(lv())),cnt=(n,a,b,c)=>n===1?a+' واحد'+(a.endsWith('ة')?'ة':''):n===2?b:AR(n)+' '+(n<11?c:a);
 IKH(ST,'kh.lawh',s=>{S=s;jins();skills()});
 /* توزيع الطلاب: لا يبقى أحد خارج المجموعات. الزائدون ينضمّون واحدًا إلى كل مجموعة */
-const dist=(z,b)=>{if(!AD())b=0;const tk=(q,G)=>q?` ${J('تحتاج','تحتاجين')} ${ad(G)}.`:'';
- if(z>=20){const q=b?Math.round(N/2):0;return['الجميع معًا.',b?H!==null&&H<q?` كل ما عندك: ${ad(H)}.`:tk(1,q):'']}
+const dist=(z,b)=>{dist.q=0;if(!AD())b=0;const tk=(q,G)=>q?` ${J('تحتاج','تحتاجين')} ${ad(G)}.`:'';
+ if(z>=20){const q=b?Math.round(N/2):0;dist.q=H!==null?Math.min(H,q):q;return['الجميع معًا.',b?H!==null&&H<q?` كل ما عندك: ${ad(H)}.`:tk(1,q):'']}
  let G=Math.max(1,Math.floor(N/z)),qs=0;if(b&&H!==null&&G*b>H){const g=Math.max(1,Math.floor(H/b));G=N/g>8?Math.min(G,H):g;qs=1}
- const r=Math.max(0,N-G*z),sz=z+Math.floor(r/G),x=r%G,f=z===6,W=n=>cnt(n,...(f?['ملعب','ملعبان','ملاعب']:['مجموعة','مجموعتان','مجموعات']));
+ dist.q=G*b;const r=Math.max(0,N-G*z),sz=z+Math.floor(r/G),x=r%G,f=z===6,W=n=>cnt(n,...(f?['ملعب','ملعبان','ملاعب']:['مجموعة','مجموعتان','مجموعات']));
  if(z===1&&!qs)return[J('كل طالب وحده، والكل يعمل معًا.','كل طالبة وحدها، والكل يعمل معًا.'),tk(b,G*b)];
  const t=x?`${W(G-x)} من ${AR(sz)}، و${W(x)} من ${AR(sz+1)}`:`${W(G)} من ${AR(Math.min(sz,N))}`;
  const ex=f&&(sz>z||x)&&!(qs&&sz>8)?NOW[S.a]==='shabaka'?` ${J('اللاعب الزائد يكمل','اللاعبة الزائدة تكمل')} أحد الفريقين.`:` ${J('اللاعب الزائد محايد يلعب مع من معه الكرة','اللاعبة الزائدة محايدة تلعب مع من معها الكرة')}.`:'';
@@ -29,7 +32,7 @@ const dist=(z,b)=>{if(!AD())b=0;const tk=(q,G)=>q?` ${J('تحتاج','تحتاج
  const kf=qs&&sz>z?` المتاح ${ad(H)}، ${z===1?J('ولا يكفي كل الطلاب، فقسمناهم مجموعات','ولا يكفي كل الطالبات، فقسمناهن مجموعات'):'ولا يكفي مجموعات من '+AR(z)+'، فكبّرناها'}. ${f?'العبوا على ملعب أوسع':S.a==='jimbaz'?'من ليس على المرتبة يثبت في وضع توازن بجوارها، والتبديل كل ٣٠ ثانية':J('من ليس معه أداة يؤدي الحركة نفسها بجوار زميله، والتبديل كل ٣٠ ثانية','من ليس معها أداة تؤدي الحركة نفسها بجوار زميلتها، والتبديل كل ٣٠ ثانية')}.`:'';
  return[t+'.'+ex,(kf&&f?kf:kf)||tk(b,G*b)]};
 const opt=(k,L)=>{const i=Math.min(C[k]||0,L.length-1);return`<div class="lhc" role="group">${L.map((x,j)=>`<button data-c="${k}" data-i="${j}" aria-pressed="${j===i}">${e(x.n)}</button>`).join('')}</div>`},at=(k,L)=>L[Math.min(C[k]||0,L.length-1)];
-const T=t=>e(t.replaceAll('{م}',M().ism[0])),P=[['W',10,'الإحماء','flame','#FFB347','#A65A00'],['A',13,'الهدف الأول','hadaf','#C6F24E','#4F7A00'],['H',6,'الهدف الثاني','heart','#FF8A7A','#B93A2B'],['J',6,'الهدف الثالث','sadaqa','#5BB8FF','#1763B8'],['K',5,'الختام','tahdia','#C9A6FF','#6A42C2']];
+const T=t=>e(t.replaceAll('{م}',M().ism[0])),TM={30:[7,10,5,4,4],40:[10,13,6,6,5],45:[10,16,7,7,5]},MN={30:[1,2,2,2],40:[2,3,2,3],45:[2,3,2,3]},zm=()=>P.forEach((p,i)=>p[1]=TM[S.t][i]),P=[['W',10,'الإحماء','flame','#FFB347','#A65A00'],['A',13,'الهدف الأول','hadaf','#C6F24E','#4F7A00'],['H',6,'الهدف الثاني','heart','#FF8A7A','#B93A2B'],['J',6,'الهدف الثالث','sadaqa','#5BB8FF','#1763B8'],['K',5,'الختام','tahdia','#C9A6FF','#6A42C2']];
 /* الأهداف برسومها وحدها، بلا كلمات (طلب الكابتن ٣٠ ديسمبر): كرة اللعبة المختارة، وقلب، ومصافحة. الاسم لقارئ الشاشة فقط */
 const pic=i=>rs(i===1?S.a:P[i][3]),isG=i=>i>0&&i<4;
 const who=(z,b)=>{const[t,q]=dist(z,b);return`<p class="lhw">${rs('users')}<span><b>الكل يشارك:</b> ${t}${q}</span></p>`};
@@ -82,24 +85,34 @@ const nass=i=>{const m=M(),dq=P[i][1],H=`${P[i][2]} (${AR(dq)} ${dq>10?'دقيق
 const sual=k=>{const t=q(k).t.trim(),F=document.querySelector('.fab'),x=`أريد مساعدة في نشاط لدرس «${M().ism[0]}» (${D.nashat[S.a]}، ${NAME[S.m]}، ${AR(N)} ${J('طالبًا','طالبة')}).${t?' تصوّري: '+t+'.':''} اقترح هدفًا، وتنظيمًا يشارك فيه الجميع في وقت واحد بلا طوابير.`;if(!F)return location.href='../musaid/';if(F.getAttribute('aria-expanded')!=='true')F.click();const A=document.querySelector('.cht textarea');if(A){A.value=x;A.style.cssText='height:150px;max-height:none;border-radius:16px';A.focus();A.scrollTop=0}};
 const open_=u=>window.open(u,'_blank','noopener');
 const insakh=async(t,b)=>{let ok=1;try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();ok=document.execCommand('copy');x.remove()}const o=b.textContent;b.textContent=ok?'تم النسخ ✓':'تعذّر النسخ';setTimeout(()=>b.textContent=o,1600)};
-const draw=()=>{jins();const m=M(),l=lv(),LL=fit(m.l),g4=['الإحماء العام والجري الخفيف','الجري بأشكال مختلفة','الإطالات الحركية'],mn=[2,3,2,3];
+/* ما انضم من «جهّز حصتي»: الأدوات، وبطاقة الملاحظة، ودور من لا يشارك، والخطة البديلة، والعدّاد، والرابط */
+const AA_=()=>[at('L',fit(M().l)),...KS.map(k=>cur(k).a)].filter(Boolean);
+const adawat=()=>{const x=AA_(),t=[...x.map(a=>a.d),...D.rukn.map((R,i)=>at('R'+i,fit(R)).d)].join(' '),q=AD()?Math.max(0,...x.filter(a=>a.b).map(a=>{dist(a.z,a.b);return dist.q||0})):0,L=q?[ad(q)]:[];for(const[r,n]of[[/قمع|أقماع/,'أقماع'],[/طوق|أطواق/,'أطواق'],[/حبل|حبال/,'حبال'],[/شريط|شرائط/,'شرائط قماش'],[/ورق|بطاق/,'ورق أو بطاقات'],[/شبكة/,'شبكة أو حبل']])if(r.test(t)&&!L.some(y=>y.includes(n.split(' ')[0])))L.push(n);if(S.a==='risha')L.push('مضارب');if(S.a==='risha'||S.a==='taira'){if(!L.includes('شبكة أو حبل'))L.push('شبكة أو حبل')}return[...L,'صافرة']};
+const zad=()=>{const B=HISSA.badil.filter(x=>x.s.includes(lv()));return`<h3>أدوات الحصة</h3><p class="lhtg">${adawat().map(x=>`<span>${e(x)}</span>`).join('')}</p><h3>دور من لا يشارك اليوم</h3>${opt('B',B)}<p>${e(HB.V(at('B',B).d))}</p><h3>بطاقة ملاحظة</h3><table class="obs"><thead><tr><th>أبحث عن</th><th>نعم</th><th>أحيانًا</th><th>ليس بعد</th></tr></thead><tbody>${M().nuqat.slice(0,3).map(x=>`<tr><td>${e(x)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table><p class="np lhfs"><span>أُغلق الملعب اليوم؟</span><button class="op" id="fs">حوّلها إلى داخل الفصل</button></p>`};
+const khat=()=>{const g=['الجري الخفيف','الجري بأشكال مختلفة','الإطالات الحركية'],go=i=>()=>{tab=i;draw();return OUT};return[...D.rukn.map((R,i)=>({m:MN[S.t][i],t:'الإحماء',b:g[i],el:go(0)})),{m:MN[S.t][3],t:'لعبة صغيرة',b:at('L',fit(M().l)).n,el:go(0)},...KS.map((k,i)=>({m:P[i+1][1],t:P[i+1][2],b:(cur(k).a||{n:'نشاطك'}).n,el:go(i+1)})),{m:P[4][1],t:'الختام',b:at('K',fit(D.khitam)).n,el:go(4)}]};
+const rabit=()=>D.url+'?'+new URLSearchParams({m:S.m,j:S.j,a:S.a,p:S.p,t:S.t,sk,n:N,...(H===null?{}:{h:H}),c:Object.entries(C).filter(([k,v])=>v&&!k.endsWith('o')).map(x=>x.join('-')).join('.')});
+const back=()=>{HB.halt();OUT.hidden=true;ST.hidden=$('#ld').hidden=false;try{history.replaceState(null,'',location.pathname)}catch(_){}ST.scrollIntoView({block:'start'})};
+const draw=()=>{jins();zm();OUT.className='lh';const m=M(),l=lv(),LL=fit(m.l),g4=['الإحماء العام والجري الخفيف','الجري بأشكال مختلفة','الإطالات الحركية'],mn=MN[S.t],im=k=>`<img class="lhi jb np" src="../sowar/ihma${k}.webp" width="400" height="299" alt="">`;
  const li=at('L',LL),B=[
- `<div class="lh4">${D.rukn.map((R,i)=>{const L=fit(R),x=at('R'+i,L);return`<div><h3><i>${AR(i+1)}</i>${g4[i]}<em>${AR(mn[i])} د</em></h3>${opt('R'+i,L)}<p>${e(x.d)}</p></div>`}).join('')}<div class="on"><h3><i>٤</i>لعبة صغيرة من عنوان الدرس<em>٣ د</em></h3>${opt('L',LL)}<p>${e(li.d)}</p>${who(li.z,li.b)}${nqt(li.p,nuq())}</div></div>`,
+ `<div class="lh4">${D.rukn.map((R,i)=>{const L=fit(R),x=at('R'+i,L);return`<div><h3><i>${AR(i+1)}</i>${g4[i]}<em>${AR(mn[i])} د</em></h3>${opt('R'+i,L)}${im(i+1)}<p>${e(x.d)}</p></div>`}).join('')}<div class="on"><h3><i>٤</i>لعبة صغيرة من عنوان الدرس<em>${AR(mn[3])} د</em></h3>${opt('L',LL)}${S.a==='qadam'?im(4):''}<p>${e(li.d)}</p>${who(li.z,li.b)}${nqt(li.p,nuq())}</div></div>`,
  `${hadaf('A')}${m.salama?`<p class="lhw lhsl">${rs('salama')}<span><b>السلامة أولًا:</b> ${e(m.salama[0])}</span></p>`:''}<h3>تدرّج المهارة</h3><ol class="lhl">${m.sullam.map((x,i)=>`<li${i===l-1||i===l?' class="on"':''}>${e(x)}</li>`).join('')}</ol><div class="lh2"><div><h3>نقاط الأداء</h3><ul>${m.nuqat.map(x=>`<li>${e(x)}</li>`).join('')}</ul></div><div><h3>خطأ شائع</h3><p>${e(m.khata[0])}</p><p><b>${J('قل له','قولي لها')}:</b> ${e(m.khata[1])}</p></div></div><p class="lhr2 np"><b>راجعنا مهارات هذه اللعبة على:</b> ${DB.masdar[S.a].map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${e(x[0])}</a>`).join('، ')}</p>`,
  hadaf('H'),hadaf('J'),
- `<small class="lht">اختر التهدئة</small>${opt('K',fit(D.khitam))}<p class="lhd">${e(at('K',fit(D.khitam)).d)}</p><p class="lhs">${rs('soal')}<span><b>سؤال الدرس:</b> ${e(m.sual[0])}</span></p><p class="lhs">${rs('adawat')}<span><b>جمع الأدوات:</b> كل مجموعة تعيد أدواتها معًا.</span></p>`];
- OUT.innerHTML=`<div class="lhh"><div><h2 id="ht" tabindex="-1">${e(m.ism[0])}</h2><p>${D.nashat[S.a]} · ${NAME[S.m]} ${S.j==='banat'?'بنات':'بنين'} · ${AR(N)} ${J('طالبًا','طالبة')} · ٤٠ دقيقة</p></div><button class="op np" id="ed">غيّر الدرس</button></div>
+ `<small class="lht">اختر التهدئة</small>${opt('K',fit(D.khitam))}<p class="lhd">${e(at('K',fit(D.khitam)).d)}</p><p class="lhs">${rs('soal')}<span><b>سؤال الدرس:</b> ${e(m.sual[0])}</span></p><p class="lhs">${rs('adawat')}<span><b>جمع الأدوات:</b> كل مجموعة تعيد أدواتها معًا.</span></p>${zad()}`];
+ OUT.innerHTML=`<div class="lhh"><div><h2 id="ht" tabindex="-1">${e(m.ism[0])}</h2><p>${D.nashat[S.a]} · ${NAME[S.m]} ${S.j==='banat'?'بنات':'بنين'} · ${AR(N)} ${J('طالبًا','طالبة')} · ${AR(S.t)} دقيقة</p></div><button class="op np" id="ed">غيّر الدرس</button></div>
 <div class="lhb" role="tablist">${P.map((p,i)=>`<button role="tab" data-t="${i}" aria-selected="${i===tab}" style="--k:${p[4]};--kd:${p[5]};--f:${p[1]}"${isG(i)?` class="g" aria-label="${p[2]}، ${AR(p[1])} دقائق"`:''}>${pic(i)}${isG(i)?'':`<span>${p[2]}</span>`}<em>${AR(p[1])} د</em></button>`).join('')}</div>
 ${P.map((p,i)=>`<section class="lhp" role="tabpanel" style="--k:${p[4]};--kd:${p[5]}"${i===tab?'':' data-off'}><h3 class="lhx">${isG(i)?pic(i):p[2]+'،'} ${AR(p[1])} ${p[1]>10?'دقيقة':'دقائق'}</h3>${B[i]}<button class="lhk np" data-k="${i}">انسخ هذا الجزء</button></section>`).join('')}
-<div class="act np"><button class="gx" id="nx">${tab<4?isG(tab+1)?`<span>التالي</span>${pic(tab+1)}`:'التالي: '+P[tab+1][2]:'اطبع الحصة'}</button><button class="op" id="cp">انسخ الحصة كلها</button>${tab<4?'<button class="op" id="pr">اطبع الحصة</button>':''}</div>`;
+<div class="act np"><button class="gx" id="nx">${tab<4?isG(tab+1)?`<span>التالي</span>${pic(tab+1)}`:'التالي: '+P[tab+1][2]:'اطبع الحصة'}</button><button class="op" id="rn">شغّل الحصة بالعدّاد</button>${tab<4?'<button class="op" id="pr">اطبع الحصة</button>':''}<button class="op" id="cp">انسخ الحصة كلها</button><a class="wa" id="wa" target="_blank" rel="noopener">${D.wa}أرسلها لزميل</a></div>`;
+ const u=rabit();try{history.replaceState(null,'',u.slice(u.indexOf('?')))}catch(_){}$('#wa').href='https://wa.me/?text='+encodeURIComponent(`لوح الحصة: ${m.ism[0]} (${D.nashat[S.a]}، ${NAME[S.m]}، ${AR(S.t)} دقيقة)\n${u}${D.chl}`);$('#rn').onclick=()=>HB.play(khat(),0);
  const again=f=>{const y=scrollY;f();draw();scrollTo(0,y)};
  OUT.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{again(()=>tab=+b.dataset.t);OUT.querySelector(`[data-t="${tab}"]`).focus({preventScroll:true})});
  const foc=x=>{const y=OUT.querySelector(x);y&&y.focus({preventScroll:true})};
  OUT.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const{c,i,r,o,k,ask,f}=b.dataset;if(f){try{localStorage.setItem('hadaf-v1',cur(f).g.replaceAll('{م}',M().ism[0]))}catch(_){}return open_('../hadaf/')}if(ask)return sual(ask);
   if(c)again(()=>C[c]=+i),foc(`[data-c="${c}"][data-i="${i}"]`);else if(r)again(()=>q(r).i=+i),foc(`[data-r="${r}"][data-i="${i}"]`);
   else if(o){again(()=>q(o).on=+i);foc(+i?`[data-w="${o}"]`:`[data-o="${o}"][data-i="0"]`)}
-  else if(k)insakh(nass(+k)||'',b);else if(b.id==='cp')insakh(`${m.ism[0]}، ${D.nashat[S.a]}، ${NAME[S.m]}، ٤٠ دقيقة\n\n`+P.map((_,z)=>nass(z)).filter(Boolean).join('\n\n'),b)};
+  else if(k)insakh(nass(+k)||'',b);else if(b.id==='cp')insakh(`${m.ism[0]}، ${D.nashat[S.a]}، ${NAME[S.m]}، ${AR(S.t)} دقيقة\n\n`+P.map((_,z)=>nass(z)).filter(Boolean).join('\n\n'),b)};
  OUT.oninput=ev=>{const w=ev.target.dataset.w;if(!w)return;q(w).t=ev.target.value;q(w).i=0;C[w+'o']=0;OUT.querySelector(`[data-z="${w}"]`).innerHTML=natij(w)};
- $('#ed').onclick=()=>{OUT.hidden=true;ST.hidden=$('#ld').hidden=false};$('#nx').onclick=()=>tab<4?(tab++,draw(),OUT.scrollIntoView({block:'start'})):print();if($('#pr'))$('#pr').onclick=()=>print()};
-const open=()=>{ST.hidden=$('#ld').hidden=true;OUT.hidden=false;draw()};$('#go').onclick=()=>{tab=0;C={};Q={};open();$('#ht').focus({preventScroll:true});OUT.scrollIntoView({block:'start'})};num(N);
-window.LH={AA,iqtirah,S,kur:v=>{H=v},dist,nass,sigha,q,open,set:(o,t)=>{Object.assign(S,o);if(o.sk)sk=o.sk;tab=t||0;open()}}})();
+ $('#ed').onclick=back;if($('#fs'))$('#fs').onclick=()=>{ST.querySelector('[data-g=p] [data-v=c]').click();open();OUT.scrollIntoView({block:'start'})};$('#nx').onclick=()=>tab<4?(tab++,draw(),OUT.scrollIntoView({block:'start'})):print();if($('#pr'))$('#pr').onclick=()=>print()};
+const open=()=>{ST.hidden=$('#ld').hidden=true;OUT.hidden=false;HB.halt();if(BS()){OUT.className='nw';OUT.onclick=OUT.oninput=null;HB.start(S,ii);ii=''}else draw()};let ii='';$('#go').onclick=()=>{tab=0;C={};Q={};open();$('#ht').focus({preventScroll:true});OUT.scrollIntoView({block:'start'})};num(N);
+window.LH={back,AA,iqtirah,S,kur:v=>{H=v},dist,nass,sigha,q,open,set:(o,t)=>{Object.assign(S,o);if(o.sk)sk=o.sk;tab=t||0;open()}};
+/* رابط حصة مرسلة: يفتحها كما هي */
+const U=new URLSearchParams(location.search),us=U.get('sk');if(BS()&&U.get('i')){ii=U.get('i');open()}else if(!BS()&&us&&D.mahara[S.a].some(x=>x.id===us&&x.ism[1].includes(lv()))){sk=us;skills();num(+U.get('n')||28);H=U.get('h')?Math.min(N,Math.max(1,+U.get('h')||1)):null;hv();for(const x of(U.get('c')||'').split('.')){const[k,v]=x.split('-');if(/^[A-Za-z0-9]{1,3}$/.test(k)&&+v>0)C[k]=+v|0}open()}})();
