@@ -8,6 +8,6 @@ const go=()=>{on=true;L=[];if(D[T])document.title=D[T];walk(document.body);mo.ob
 const set=async(j,first)=>{for(const b of B)b.setAttribute('aria-pressed',b.value===j);R.dataset.j=j;
  if(j==='banat'){if(!D)try{const r=await fetch('m.json'+(document.querySelector('.jns')?.dataset.v||''));D=r.ok?await r.json():{}}catch(e){D={}}if(R.dataset.j==='banat'&&!on)go()}
  else if(on){mo.disconnect();on=false;document.title=T;for(const [,s,o] of L.reverse())s(o);L=[]}
- R.classList.remove('jw');if(!first){try{localStorage.setItem('kh.j',j)}catch(e){}dispatchEvent(new CustomEvent('jins',{detail:j}))}};
+ R.classList.remove('jw');dispatchEvent(new CustomEvent('jinst',{detail:j}));if(!first){try{localStorage.setItem('kh.j',j)}catch(e){}dispatchEvent(new CustomEvent('jins',{detail:j}))}};
 for(const b of B)b.onclick=()=>set(b.value);
-if(R.dataset.j==='banat')set('banat',1);else for(const b of B)b.setAttribute('aria-pressed',b.value==='banin')})();
+if(R.dataset.j==='banat')set('banat',1);else{for(const b of B)b.setAttribute('aria-pressed',b.value==='banin');dispatchEvent(new CustomEvent('jinst',{detail:'banin'}))}})();
