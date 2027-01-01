@@ -3,20 +3,21 @@
 let S={shakl:'',mud:'k',shi:'1',mak:'b',vid:'1',zuh:'1',sel:null,ism:'',mad:'',tar:''},i=0,all=true,A=[...BX.children],L=A,ed=false;try{S={...S,...JSON.parse(localStorage.getItem('kh.warsha')||'{}')}}catch(e){}
 const id=location.pathname;let sel=S.sel&&Array.isArray(S.sel[id])?S.sel[id]:null;
 const save=()=>{S.sel={...S.sel,[id]:sel};try{localStorage.setItem('kh.warsha',JSON.stringify(S))}catch(e){}};
-const kul=()=>all||!sel&&S.mud==='k',min=s=>kul()||sel?+s.dataset.a||+s.dataset.d||0:+({15:s.dataset.c,30:s.dataset.a,60:s.dataset.l}[S.mud]||0),dq=n=>n===1?'دقيقة واحدة':n===2?'دقيقتان':AR(n)+(n>10?' دقيقة':' دقائق');
-const on=s=>s.hasAttribute('data-k')||(kul()?!!s.dataset.u:sel?sel.includes(s.dataset.u):min(s)>0);
+if(!$(`[data-w=mud] [data-v="${S.mud}"]`))S.mud='k';const MU=$('[data-w=mus]');if(MU&&!MU.querySelector(`[data-v="${S.mus}"]`))S.mus=MU.querySelector('button').dataset.v;const lv=s=>!MU||!s.dataset.mu||s.dataset.mu.includes(S.mus);   /* mus مستوى الطلاب، وp1 وp2 باقات جاهزة */
+const kul=()=>all||!sel&&S.mud==='k',min=s=>kul()||sel?+s.dataset.a||+s.dataset.d||0:+({15:s.dataset.c,30:s.dataset.a,60:s.dataset.l}[S.mud]||(s.dataset.q||'').includes(S.mud)&&s.dataset.d||0),dq=n=>n===1?'دقيقة واحدة':n===2?'دقيقتان':AR(n)+(n>10?' دقيقة':' دقائق');
+const on=s=>s.hasAttribute('data-k')||(kul()?!!s.dataset.u&&lv(s):sel?sel.includes(s.dataset.u):min(s)>0);
 const full=()=>document.fullscreenElement===D||D.classList.contains('big');
 function show(){A.forEach(s=>s.hidden=s!==L[i]);if(!L[i].matches('[data-nog]'))fit(L[i]);$('#wn').textContent=`${AR(i+1)} من ${AR(L.length)}`;const m=min(L[i]);$('#wd').textContent=m?dq(m):'';const tp=$(`template[data-n="${L[i].dataset.i}"]`);$('#wnt').replaceChildren(tp?tp.content.cloneNode(true):'');mark();lay();
  $('[data-g="-1"]').disabled=!i;$('[data-g="1"]').disabled=i===L.length-1}
 function set(){const j=R.dataset.j==='banat'?'jb':'jg',q=$$('.qlb').filter(b=>!b.classList.contains(j));if(!q.some(b=>b.dataset.v===S.shakl))S.shakl=q[0].dataset.v;D.dataset.t=S.shakl;D.dataset.l=S.shi;D.dataset.vd=S.vid;D.dataset.n=S.ism||S.mad?S.mak:'0';
  const c=L[i];A.forEach(s=>s.toggleAttribute&&s.classList.contains('sl')&&s.toggleAttribute('data-x',!on(s)));L=A.filter(s=>s.classList.contains('sl')&&!s.hasAttribute('data-x'));i=Math.max(0,L.indexOf(c));const I=new Set(L.map(s=>s.dataset.i));
  L.forEach((s,k)=>s.querySelector('.pn').textContent=k?AR(k+1):'');
- $$('[data-h]').forEach(x=>x.hidden=!I.has(x.dataset.h));const h=$$('.wah li:not([hidden])');h.slice(6).forEach(x=>x.hidden=true);$('.wah').classList.toggle('two',h.length>4);
+ $$('[data-h]').forEach(x=>x.hidden=!x.dataset.h.split(' ').some(k=>I.has(k)));const h=$$('.wah li:not([hidden])');h.slice(6).forEach(x=>x.hidden=true);$('.wah').classList.toggle('two',h.length>4);
  $$('[data-w]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.w]===b.dataset.v&&!(sel&&g.dataset.w==='mud'))));$$('[data-uk]').forEach(b=>b.setAttribute('aria-pressed',I.has(b.dataset.uk)));
  $('#s1').textContent=$('.qlb[aria-pressed=true] b').textContent;$('#s2').textContent=dq(L.reduce((n,s)=>n+min(s),0));
  $$('[data-f]').forEach(x=>{x.textContent=S[x.dataset.f];x.hidden=!S[x.dataset.f]});$('[data-msh]').hidden=!(S.ism||S.mad||S.tar);$$('.who3').forEach(x=>x.textContent=[S.ism,S.mad,S.tar].filter(Boolean).join('  ·  '));$$('.wrq').forEach(x=>x.classList.toggle('nl',S.shi==='0'));show()}
 /* الظهور خطوة خطوة في العرض وحده (طلب الكابتن ٣١ ديسمبر): العنوان والصورة أولًا، ثم جزء مع كل ضغطة. الرجوع يعيد الشريحة السابقة كاملة */
-let st=0;const PT='.sh0,.shb,.shx,.wah li,.wg li,.wj li,.wl li,.w2 dl>div,.s-madh tr:not(:first-child),.wr>div,.wm figure,.wb,.wjf,.wq,.wn';
+let st=0;const PT='.sh0,.shb,.shx,.isl li,.wah li,.wg li,.wj li,.wl li,.w2 dl>div,.s-madh tr:not(:first-child),.wr>div,.wm figure,.wb,.wjf,.wq,.wn';
 const parts=s=>s.matches('.s-cover,.s-masdar,.s-rattib,.s-mine,[data-nog]')?[]:[...s.querySelectorAll(PT)].filter(x=>x.offsetHeight&&!x.parentElement.closest(PT));
 function lay(nw){const v=full()&&S.zuh!=='0',s=L[i],P=parts(s);BX.querySelectorAll('.stp,.stn').forEach(x=>x.classList.remove('stp','stn'));$('[data-zuh]').textContent=S.zuh==='0'?'بالتوالي':'مرة واحدة';if(!v)return false;
  P.forEach((x,j)=>{x.classList.toggle('stp',j>=st);x.classList.toggle('stn',!!nw&&j===st-1)});s.querySelector('.wvd')?.classList.toggle('stp',st<P.length);return st<P.length}
@@ -25,7 +26,7 @@ $('[data-zuh]').onclick=()=>{S.zuh=S.zuh==='0'?'1':'0';st=S.zuh==='0'?999:0;save
 const vx=()=>{const o=D.querySelector('.wvo');if(o){o.remove();D.focus()}return!!o};
 $$('[data-fr]').forEach(b=>{b.hidden=Date.now()<Date.parse(b.dataset.fr);if(b.hidden)$('[data-in=vid]')?.closest('label').remove()});$$('[data-vid]').forEach(b=>b.onclick=()=>{vx();const o=document.createElement('div'),f=document.createElement('iframe'),c=document.createElement('button');o.className='wvo np'+(b.dataset.z==='1'?' z':'');f.src='https://www.youtube.com/embed/'+b.dataset.vid+'?playsinline=1&rel=0';f.title=b.textContent;f.allow='encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';c.type='button';c.textContent='✕ إغلاق الفيديو';c.onclick=vx;o.append(f,c);D.append(o);c.focus()});
 const go=d=>{if(vx())return;if(D.classList.contains('blk')){D.classList.remove('blk');return}if(d===1&&full()&&S.zuh!=='0'&&st<parts(L[i]).length){st++;lay(true);return}const n=d===-99?0:d===99?L.length-1:i+d;if(n<0||n>=L.length)return;i=n;st=d===1||d===-99?0:999;show()};
-$$('[data-w] button').forEach(b=>b.onclick=()=>{const w=b.closest('[data-w]').dataset.w;S[w]=b.dataset.v;if(w==='mud')sel=null;save();set();if(w==='shakl')fitAll()});
+$$('[data-w] button').forEach(b=>b.onclick=()=>{const w=b.closest('[data-w]').dataset.w;S[w]=b.dataset.v;if(w==='mud'||w==='mus')sel=null;save();set();if(w==='shakl')fitAll()});
 $$('[data-uk]').forEach(b=>b.onclick=()=>{const c=new Set(sel||L.filter(s=>s.dataset.u).map(s=>s.dataset.u)),u=b.dataset.uk;c.has(u)?c.delete(u):c.add(u);sel=[...c];save();set();const n=L.findIndex(s=>s.dataset.u===u);if(n>=0){i=n;show()}});
 $$('[data-in]').forEach(x=>{x.value=S[x.dataset.in];x.oninput=()=>{S[x.dataset.in]=x.value.trim();save();set()}});
 $('[data-msh]').onclick=()=>{for(const k of['ism','mad','tar']){S[k]='';$(`[data-in=${k}]`).value=''}save();set()};
@@ -99,7 +100,7 @@ $('#wfi').onchange=async ev=>{const f=ev.target.files[0],s=L[i],k=s.dataset.id,e
 const disarm=()=>{if(arm){arm.b.textContent=arm.t;arm=null}},sure=b=>{if(arm?.b===b){disarm();return true}disarm();arm={b,t:b.textContent};b.textContent='اضغط مرة أخرى للتأكيد';return false};
 const okE=x=>{const o=nw(),str=v=>typeof v==='string'&&v.length<4000,im=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(v);if(!x||typeof x!=='object')return o;for(const[k,T]of Object.entries(x.t||{}))if(T&&typeof T==='object'){o.t[k]={};for(const[a,b]of Object.entries(T))if(str(a)&&str(b))o.t[k][a]=b}
  for(const[k,v]of Object.entries(x.p||{}))if(im(v))o.p[k]=v;for(const m of Array.isArray(x.m)?x.m:[])if(m&&/^m\d+$/.test(m.id)&&/^[\w-]+$/.test(m.a)&&str(m.h)&&str(m.x))o.m.push({id:m.id,a:m.a,h:m.h,x:m.x,p:im(m.p)?m.p:''});return o};
-$('#wff').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{const x=JSON.parse(await f.text());if(x.kh!=='warsha'||x.id!==id)throw 0;E={banin:okE(x.E?.banin),banat:okE(x.E?.banat)};for(const k of['shakl','mud','shi','mak','vid','zuh','ism','mad','tar'])if(typeof x.S?.[k]==='string')S[k]=x.S[k].slice(0,60);sel=Array.isArray(x.sel)?x.sel.map(String):null;$$('[data-in]').forEach(q=>q.value=S[q.dataset.in]);save();await keep();apply();say('فُتح ملف ورشتك بكل تعديلاتك.')}catch(e){say('هذا الملف ليس ملف هذه الورشة.')}};
+$('#wff').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{const x=JSON.parse(await f.text());if(x.kh!=='warsha'||x.id!==id)throw 0;E={banin:okE(x.E?.banin),banat:okE(x.E?.banat)};for(const k of['shakl','mud','mus','shi','mak','vid','zuh','ism','mad','tar'])if(typeof x.S?.[k]==='string')S[k]=x.S[k].slice(0,60);sel=Array.isArray(x.sel)?x.sel.map(String):null;$$('[data-in]').forEach(q=>q.value=S[q.dataset.in]);save();await keep();apply();say('فُتح ملف ورشتك بكل تعديلاتك.')}catch(e){say('هذا الملف ليس ملف هذه الورشة.')}};
 /* «عرض» يعرض ما يراه المقدّم: الورشة كلها، أو ورشته بعد «تخصيص قبل العرض». والتخصيص يفتح على التعديل مباشرة */
 const tkh=v=>{all=!v;$('#tkh').hidden=$('#tkh2').hidden=!v;const b=$('[data-tkh]');b.setAttribute('aria-expanded',v);b.classList.toggle('on',v);edit(false);set();if(v)edit(true)};$('[data-tkh]').onclick=()=>tkh(all);
 document.addEventListener('fullscreenchange',()=>{if(!full()&&!all)edit(true)});
